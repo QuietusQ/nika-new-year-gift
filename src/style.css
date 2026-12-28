@@ -110,10 +110,11 @@ h2{font-size:clamp(38px,9vw,50px);margin-bottom:22px}
 @media(max-width:360px){.love-word{font-size:9px;max-width:29vw}.gift-area-show{height:390px;min-height:390px}}
 
 
-/* Soft multilingual love phrases drifting down behind the main gift */
+/* Multilingual love words flowing down like tiny glowing water drops */
 .falling-love-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.falling-love-word{position:absolute;top:-9%;color:#ffd7e9;opacity:0;font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.2px;white-space:nowrap;text-shadow:0 0 12px #f28fbd66,0 0 24px #b58bdf44;animation:falling-love-drift linear infinite;will-change:transform,opacity}
-@keyframes falling-love-drift{0%{transform:translate3d(0,-5vh,0) rotate(-8deg);opacity:0}8%{opacity:.22}78%{opacity:.16}100%{transform:translate3d(var(--word-drift),112vh,0) rotate(9deg);opacity:0}}
+.falling-love-word{position:absolute;top:-12%;color:#ffe0ef;opacity:0;font-family:'Cormorant Garamond',serif;font-weight:700;letter-spacing:.25px;white-space:nowrap;text-shadow:0 0 8px #ff8fc0aa,0 0 18px #d49bff77;filter:drop-shadow(0 2px 5px #ff8fc055);animation:falling-love-drift linear infinite;will-change:transform,opacity}
+.falling-love-word::after{content:"";position:absolute;left:48%;top:88%;width:2px;height:22px;border-radius:50%;background:linear-gradient(to bottom,#ffd9ec99,transparent);filter:blur(1px)}
+@keyframes falling-love-drift{0%{transform:translate3d(0,-8vh,0) rotate(-5deg) scaleY(.82);opacity:0;filter:blur(2px)}9%{opacity:.42;filter:blur(0)}72%{opacity:.34}100%{transform:translate3d(var(--word-drift),116vh,0) rotate(7deg) scaleY(1.12);opacity:0;filter:blur(1.5px)}}
 .topline,.gift-area,.bottom-hint,.wish-dots{position:relative;z-index:1}
-@media(max-width:420px){.falling-love-word{font-size:11px!important;opacity:.13;text-shadow:0 0 9px #f28fbd55}}
-@media(prefers-reduced-motion:reduce){.falling-love-word{animation-duration:30s!important}}
+@media(max-width:420px){.falling-love-word{font-size:12px!important;text-shadow:0 0 8px #ff8fc0bb,0 0 16px #d49bff88}.falling-love-word::after{height:17px}}
+@media(prefers-reduced-motion:reduce){.falling-love-word{animation-duration:24s!important}}
