@@ -23,12 +23,6 @@ const loveWords = [
   'Aš tave myliu', 'Jeg elsker dig', '愛してるよ', 'Te iubesc',
 ]
 
-const galaxyDust = Array.from({ length: 76 }, (_, i) => {
-  const angle = i * 2.399
-  const radius = 15 + (i % 19) * 4.5
-  return { id: i, left: 50 + Math.cos(angle) * radius / 2.7, top: 50 + Math.sin(angle) * radius / 4.3, delay: (i % 13) * 0.17, size: i % 7 === 0 ? 2.8 : 1 + (i % 3) * 0.55 }
-})
-
 function makeSnow() {
   return Array.from({ length: 42 }, (_, i) => ({ id: i, left: Math.random() * 100, delay: Math.random() * 12, duration: 9 + Math.random() * 12, size: 2 + Math.random() * 4 }))
 }
