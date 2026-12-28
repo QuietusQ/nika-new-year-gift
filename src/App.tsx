@@ -130,22 +130,24 @@ export default function App() {
             const endY = Math.sin(angle) * radius * 0.57
             const blastAngle = i * 2.399 + 0.3
             const blastRadius = 150 + (i % 4) * 23
-            const midAngle = angle + Math.PI * 1.45
-            const midRadius = radius + 72
-            const curlAngle = angle + Math.PI * 0.72
-            const curlRadius = radius + 37
+            const spiralA = angle + Math.PI * 3
+            const spiralB = angle + Math.PI * 2
+            const spiralC = angle + Math.PI
+            const radiusA = radius + 66
+            const radiusB = radius + 44
+            const radiusC = radius + 22
             return <motion.span
               key={word}
               className="love-word"
               initial={{ x: 0, y: 0, opacity: 0, scale: 0.28, rotate: 0 }}
               animate={{
-                x: [0, Math.cos(blastAngle) * blastRadius, Math.cos(midAngle) * midRadius, Math.cos(curlAngle) * curlRadius, endX],
-                y: [0, Math.sin(blastAngle) * blastRadius, Math.sin(midAngle) * midRadius * 0.57, Math.sin(curlAngle) * curlRadius * 0.57, endY],
+                x: [0, Math.cos(blastAngle) * blastRadius, Math.cos(spiralA) * radiusA, Math.cos(spiralB) * radiusB, Math.cos(spiralC) * radiusC, endX],
+                y: [0, Math.sin(blastAngle) * blastRadius, Math.sin(spiralA) * radiusA * 0.57, Math.sin(spiralB) * radiusB * 0.57, Math.sin(spiralC) * radiusC * 0.57, endY],
                 opacity: [0, 1, 1, 1, 0.94],
                 scale: [0.28, 1.16, 0.98, 0.88, 0.78],
                 rotate: [0, (i % 2 ? 1 : -1) * 22, i * 16, i * 8, i * 5],
               }}
-              transition={{ duration: 9.25, times: [0, 0.18, 0.48, 0.76, 1], ease: ['easeOut', 'easeInOut', 'easeInOut', 'easeInOut'], delay: i * 0.025 }}
+              transition={{ duration: 9.25, times: [0, 0.16, 0.36, 0.56, 0.78, 1], ease: ['easeOut', 'easeInOut', 'easeInOut', 'easeInOut', 'easeInOut'], delay: i * 0.025 }}
               style={{ zIndex: 5 + (i % 3) }}
             >{word}</motion.span>
           })}
