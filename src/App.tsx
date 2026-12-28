@@ -176,7 +176,7 @@ export default function App() {
     {snow.current.map(f => <i key={f.id} className="snowflake" style={{ left: f.left + '%', animationDelay: f.delay + 's', animationDuration: f.duration + 's', width: f.size, height: f.size }} />)}
     <button className="sound-toggle" onClick={toggleMusic} aria-label="Музыка">{music ? <Volume2 /> : <VolumeX />}</button>
     <div className="topline"><Sparkles size={14} /> НОВОГОДНЕЕ ЧУДО <Sparkles size={14} /></div>
-    <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.35, y: 0 }} transition={{ duration: 1 }}>
+    <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.92, y: 0 }} transition={{ duration: 1 }}>
       <p className="eyebrow">31 декабря · 2026</p>
       <h1>Для тебя,<br /><em>моё солнышко</em></h1>
       <p className="subtitle">{phase === 'idle' ? 'У меня есть кое-что особенное для тебя…' : 'Сотни чувств в трёх маленьких столбцах — и все они о тебе.'}</p>
