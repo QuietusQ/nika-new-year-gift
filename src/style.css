@@ -133,3 +133,18 @@ h1 em{color:#ffc0da;font-weight:600;text-shadow:0 2px 16px #100715aa,0 0 20px #f
   .topline,header,.turn-page,.bottom-hint,.wish-dots{transform:translateX(-4px)}
   .gift-area{transform:translateX(-10px)}
 }
+
+
+/* Romantic prelude asking the recipient to enable phone sound */
+.sound-intro{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px 22px;background:radial-gradient(ellipse at 50% 38%,#40213d99 0%,#130d20ed 68%,#0b0914f5 100%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sound-intro-card{width:min(100%,390px);padding:38px 25px 30px;text-align:center;border:1px solid #ffc0dc55;border-radius:30px;background:linear-gradient(155deg,#fff1f512,#d6a5ff0b 55%,#ffb5d50d);box-shadow:0 24px 90px #05030b88,inset 0 1px 0 #ffffff20}
+.sound-intro-heart{width:62px;height:62px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #ffb8d866;border-radius:50%;color:#ffc4dc;font-family:'Cormorant Garamond',serif;font-size:48px;line-height:1;text-shadow:0 0 18px #ff8fbd99;box-shadow:0 0 34px #ff8fbd20;animation:intro-heart-pulse 2.4s ease-in-out infinite}
+@keyframes intro-heart-pulse{50%{transform:scale(1.07);box-shadow:0 0 46px #ff8fbd44}}
+.sound-intro-kicker{margin:0 0 14px;color:#f5bdd8;font-size:10px;font-weight:800;letter-spacing:2.6px}
+.sound-intro-card h2{margin:0 0 17px;color:#fff4fa;font-family:'Cormorant Garamond',serif;font-size:clamp(31px,8vw,40px);font-weight:600;line-height:1.13;text-shadow:0 2px 18px #08040dcc}
+.sound-intro-card h2 em{color:#ffc0da;font-style:italic}
+.sound-intro-copy{max-width:290px;margin:0 auto 25px;color:#f2dce9;font-size:13px;font-weight:500;line-height:1.8}
+.sound-intro-button{width:100%;max-width:270px;padding:14px 22px;border:1px solid #ffd1e7a6;border-radius:999px;background:linear-gradient(120deg,#ffb9d5,#e8b8ee 58%,#c9b8ff);box-shadow:0 8px 30px #e88abf35,inset 0 1px 0 #ffffffaa;color:#382139;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;cursor:pointer}
+.sound-intro-button:active{transform:scale(.97)}
+.sound-intro-footnote{margin:17px 0 0;color:#d9bfd4;font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.3px}
+@media(max-height:650px){.sound-intro-card{padding:25px 22px 22px}.sound-intro-heart{width:48px;height:48px;font-size:38px;margin-bottom:12px}.sound-intro-copy{margin-bottom:17px}.sound-intro-card h2{font-size:30px}}
