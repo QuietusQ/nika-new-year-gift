@@ -109,7 +109,7 @@ export default function App() {
     <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.35, y: 0 }} transition={{ duration: 1 }}>
       <p className="eyebrow">31 декабря · 2026</p>
       <h1>Для тебя,<br /><em>моё солнышко</em></h1>
-      <p className="subtitle">{phase === 'idle' ? 'У меня есть кое-что особенное для тебя…' : 'В каждой частичке этой маленькой галактики — слова о том, как сильно я тебя люблю.'}</p>
+      <p className="subtitle">{phase === 'idle' ? 'У меня есть кое-что особенное для тебя…' : 'Сотни чувств в трёх маленьких столбцах — и все они о тебе.'}</p>
     </motion.header>
     <section className={`gift-area ${phase !== 'idle' && phase !== 'letter' ? 'gift-area-show' : ''} ${phase === 'letter' ? 'gift-area-letter' : ''}`}>
       {phase === 'idle' && <Heart onTap={openGift} />}
@@ -117,37 +117,26 @@ export default function App() {
         {(phase === 'burst' || phase === 'galaxy' || phase === 'ready') && <motion.div className={`love-explosion ${phase !== 'burst' ? 'is-galaxy' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
           <motion.div className="shockwave shockwave-one" initial={{ scale: 0.08, opacity: 0.95 }} animate={{ scale: 4.8, opacity: 0 }} transition={{ duration: 1.8, ease: 'easeOut' }} />
           <motion.div className="shockwave shockwave-two" initial={{ scale: 0.08, opacity: 0.8 }} animate={{ scale: 3.8, opacity: 0 }} transition={{ duration: 2.2, delay: 0.18, ease: 'easeOut' }} />
-          <div className="galaxy-halo" />
-          <div className="galaxy-core" />
-          {galaxyDust.map(p => <i key={p.id} className="galaxy-dust" style={{ left: p.left + '%', top: p.top + '%', width: p.size, height: p.size, animationDelay: p.delay + 's' }} />)}
-          <div className="galaxy-ring ring-one" /><div className="galaxy-ring ring-two" /><div className="galaxy-ring ring-three" />
-          <div className="galaxy-center"><HeartIcon fill="currentColor" /></div>
+          <div className="columns-glow"><i /><i /><i /></div>
           {loveWords.map((word, i) => {
-            const arm = i % 3
-            const angle = i * 0.88 + arm * (Math.PI * 2 / 3)
-            const radius = 19 + i * 4.35
-            const endX = Math.cos(angle) * radius
-            const endY = Math.sin(angle) * radius * 0.57
+            const column = Math.floor(i / 8)
+            const row = i % 8
+            const columnX = (column - 1) * 112
+            const rowY = (row - 3.5) * 31
             const blastAngle = i * 2.399 + 0.3
-            const blastRadius = 150 + (i % 4) * 23
-            const spiralA = angle + Math.PI * 3
-            const spiralB = angle + Math.PI * 2
-            const spiralC = angle + Math.PI
-            const radiusA = radius + 66
-            const radiusB = radius + 44
-            const radiusC = radius + 22
+            const blastRadius = 155 + (i % 4) * 25
             return <motion.span
               key={word}
-              className="love-word"
+              className={`love-word love-column-${column}`}
               initial={{ x: 0, y: 0, opacity: 0, scale: 0.28, rotate: 0 }}
               animate={{
-                x: [0, Math.cos(blastAngle) * blastRadius, Math.cos(spiralA) * radiusA, Math.cos(spiralB) * radiusB, Math.cos(spiralC) * radiusC, endX],
-                y: [0, Math.sin(blastAngle) * blastRadius, Math.sin(spiralA) * radiusA * 0.57, Math.sin(spiralB) * radiusB * 0.57, Math.sin(spiralC) * radiusC * 0.57, endY],
-                opacity: [0, 1, 1, 1, 0.94],
-                scale: [0.28, 1.16, 0.98, 0.88, 0.78],
-                rotate: [0, (i % 2 ? 1 : -1) * 22, i * 16, i * 8, i * 5],
+                x: [0, Math.cos(blastAngle) * blastRadius, columnX],
+                y: [0, Math.sin(blastAngle) * blastRadius * 0.72, rowY],
+                opacity: [0, 1, 1],
+                scale: [0.28, 1.14, 1],
+                rotate: [0, (i % 2 ? 1 : -1) * 24, 0],
               }}
-              transition={{ duration: 9.25, times: [0, 0.16, 0.36, 0.56, 0.78, 1], ease: ['easeOut', 'easeInOut', 'easeInOut', 'easeInOut', 'easeInOut'], delay: i * 0.025 }}
+              transition={{ duration: 8.4, times: [0, 0.17, 1], ease: ['easeOut', 'easeInOut'], delay: i * 0.018 }}
               style={{ zIndex: 5 + (i % 3) }}
             >{word}</motion.span>
           })}
@@ -179,7 +168,7 @@ export default function App() {
       {phase === 'ready' && <motion.button className="turn-page" onClick={turnPage} initial={{ opacity: 0, y: 18, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 1.1 }}>Перелистнуть дальше <span>♡</span></motion.button>}
     </AnimatePresence>
     {phase === 'idle' && <p className="bottom-hint">Твой маленький сюрприз ждёт ✧</p>}
-    {phase === 'ready' && <p className="bottom-hint">Маленькая галактика для самого дорогого человека ✧</p>}
+    {phase === 'ready' && <p className="bottom-hint">Три столбца. Двадцать четыре признания. И одно большое чувство. ✧</p>}
     {phase === 'letter' && <p className="bottom-hint">С любовью, Никита · Новый год 2027 ✧</p>}
     <div className="wish-dots">{wishes.map((w,i)=><span key={i} title={w} />)}</div>
   </main>
