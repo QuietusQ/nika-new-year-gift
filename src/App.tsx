@@ -47,38 +47,53 @@ export default function App() {
       setMusic(false)
       return
     }
+
     const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return
+
     if (!audio.current) {
       const ctx = new AudioCtx()
       audio.current = ctx
       const master = ctx.createGain()
-      master.gain.value = 0.035
+      master.gain.value = 0.22
       master.connect(ctx.destination)
-      const notes = [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23]
-      notes.forEach((freq, i) => {
+
+      // Original, gentle music-box / warm piano-like ambient loop.
+      // Four soft chords with a delicate arpeggio; no external track required.
+      const progression = [
+        [261.63, 329.63, 392.00, 523.25],
+        [220.00, 261.63, 329.63, 440.00],
+        [174.61, 220.00, 261.63, 349.23],
+        [196.00, 246.94, 293.66, 392.00],
+      ]
+      const playTone = (frequency: number, start: number, duration: number, volume: number, type: OscillatorType, attack = 0.55) => {
         const osc = ctx.createOscillator()
         const gain = ctx.createGain()
-        osc.type = 'sine'
-        osc.frequency.value = freq
-        gain.gain.value = 0
-        osc.connect(gain); gain.connect(master)
-        osc.start()
-        const start = ctx.currentTime + i * 0.48
-        gain.gain.setValueAtTime(0, start)
-        gain.gain.linearRampToValueAtTime(0.65, start + 0.08)
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.43)
-        const loop = () => {
-          const t = ctx.currentTime
-          gain.gain.cancelScheduledValues(t)
-          gain.gain.setValueAtTime(0, t)
-          gain.gain.linearRampToValueAtTime(0.65, t + 0.08)
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.43)
-          timer.current.push(window.setTimeout(loop, 3840))
-        }
-        if (i === 0) timer.current.push(window.setTimeout(loop, 3840))
-      })
+        osc.type = type
+        osc.frequency.setValueAtTime(frequency, start)
+        gain.gain.setValueAtTime(0.0001, start)
+        gain.gain.exponentialRampToValueAtTime(volume, start + attack)
+        gain.gain.setValueAtTime(volume, start + Math.max(attack + 0.05, duration - 0.5))
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+        osc.connect(gain)
+        gain.connect(master)
+        osc.start(start)
+        osc.stop(start + duration + 0.05)
+      }
+      let bar = 0
+      const playBar = () => {
+        const start = ctx.currentTime + 0.08
+        const chord = progression[bar % progression.length]
+        chord.slice(0, 3).forEach((note, i) => playTone(note / 2, start, 4.55, 0.026, 'sine', 1.1 + i * 0.12))
+        chord.forEach((note, i) => playTone(note, start + 0.12 + i * 0.22, 3.9, 0.018, 'sine', 0.22))
+        const melody = [chord[3], chord[2], chord[1], chord[2], chord[3], chord[1]]
+        melody.forEach((note, i) => playTone(note * (i === 4 ? 2 : 1), start + 0.45 + i * 0.68, 1.35, 0.025, 'triangle', 0.035))
+        bar += 1
+      }
+      playBar()
+      timer.current.push(window.setInterval(playBar, 4800))
     }
+
     await audio.current.resume()
     setMusic(true)
   }
