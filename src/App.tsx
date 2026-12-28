@@ -90,26 +90,33 @@ export default function App() {
     return ctx
   }
 
-  const startMusic = async () => {
+  const startMusic = () => {
     const ctx = ensureAudio()
-    if (!ctx) return
-    try {
-      // Resume immediately inside the user's tap; mobile Safari/Chrome may keep Web Audio suspended.
-      const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
-      // Schedule the first notes on the tap itself; resume mobile Web Audio immediately.
-      if (musicLoop.current === null) playBar?.()
-      await ctx.resume()
-      if (ctx.state !== 'running') return
+    if (!ctx) {
+      setMusic(false)
+      return
+    }
+
+    // iOS Telegram WKWebView: request resume synchronously inside the tap.
+    const resumeRequest = ctx.state === 'running' ? Promise.resolve() : ctx.resume()
+    const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
+
+    void resumeRequest.then(() => {
+      if (ctx.state !== 'running') {
+        setMusic(false)
+        return
+      }
       if (musicLoop.current === null) {
+        playBar?.()
         musicLoop.current = window.setInterval(() => {
           if (ctx.state === 'running') playBar?.()
         }, 4800)
       }
       setMusic(true)
-    } catch (error) {
+    }).catch(error => {
       console.warn('Audio could not start:', error)
       setMusic(false)
-    }
+    })
   }
 
   const toggleMusic = async () => {
