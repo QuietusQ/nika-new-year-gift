@@ -24,6 +24,18 @@ function makeSnow() {
   return Array.from({ length: 42 }, (_, i) => ({ id: i, left: Math.random() * 100, delay: Math.random() * 12, duration: 9 + Math.random() * 12, size: 2 + Math.random() * 4 }))
 }
 
+function makeFallingWords() {
+  return Array.from({ length: 22 }, (_, i) => ({
+    id: i,
+    word: loveWords[(i * 5 + 2) % loveWords.length],
+    left: 3 + Math.random() * 94,
+    delay: Math.random() * 18,
+    duration: 15 + Math.random() * 13,
+    size: 11 + Math.random() * 8,
+    drift: -24 + Math.random() * 48,
+  }))
+}
+
 export default function App() {
   const [phase, setPhase] = useState<'idle' | 'burst' | 'galaxy' | 'ready' | 'letter'>('idle')
   const [secret, setSecret] = useState(false)
@@ -32,6 +44,7 @@ export default function App() {
   const timer = useRef<number[]>([])
   const musicLoop = useRef<number | null>(null)
   const snow = useRef(makeSnow())
+  const fallingWords = useRef(makeFallingWords())
 
   const ensureAudio = () => {
     if (audio.current) return audio.current
@@ -157,6 +170,9 @@ export default function App() {
 
   return <main className="page">
     <div className="aurora aurora-one" /><div className="aurora aurora-two" />
+    <div className="falling-love-layer" aria-hidden="true">
+      {fallingWords.current.map(f => <span key={f.id} className="falling-love-word" style={{ left: f.left + '%', animationDelay: f.delay + 's', animationDuration: f.duration + 's', fontSize: f.size + 'px', '--word-drift': f.drift + 'px' } as React.CSSProperties}>{f.word}</span>)}
+    </div>
     {snow.current.map(f => <i key={f.id} className="snowflake" style={{ left: f.left + '%', animationDelay: f.delay + 's', animationDuration: f.duration + 's', width: f.size, height: f.size }} />)}
     <button className="sound-toggle" onClick={toggleMusic} aria-label="Музыка">{music ? <Volume2 /> : <VolumeX />}</button>
     <div className="topline"><Sparkles size={14} /> НОВОГОДНЕЕ ЧУДО <Sparkles size={14} /></div>
