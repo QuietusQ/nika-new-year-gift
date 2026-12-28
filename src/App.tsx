@@ -97,9 +97,13 @@ export default function App() {
       return
     }
 
-    // iOS Telegram WKWebView: request resume synchronously inside the tap.
-    const resumeRequest = ctx.state === 'running' ? Promise.resolve() : ctx.resume()
+    // iOS Telegram WKWebView can be strict about the user-gesture window.
+    // Request resume AND schedule the first notes synchronously in the tap handler.
     const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
+    const shouldStartLoop = musicLoop.current === null
+    const resumeRequest = ctx.state === 'running' ? Promise.resolve() : ctx.resume()
+
+    if (shouldStartLoop) playBar?.()
 
     void resumeRequest.then(() => {
       if (ctx.state !== 'running') {
@@ -107,7 +111,6 @@ export default function App() {
         return
       }
       if (musicLoop.current === null) {
-        playBar?.()
         musicLoop.current = window.setInterval(() => {
           if (ctx.state === 'running') playBar?.()
         }, 4800)
