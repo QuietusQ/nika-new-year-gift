@@ -38,6 +38,7 @@ function makeFallingWords() {
 
 export default function App() {
   const [phase, setPhase] = useState<'idle' | 'burst' | 'galaxy' | 'ready' | 'letter'>('idle')
+  const [soundIntro, setSoundIntro] = useState(true)
   const [secret, setSecret] = useState(false)
   const [music, setMusic] = useState(false)
   const audio = useRef<AudioContext | null>(null)
@@ -194,7 +195,19 @@ export default function App() {
       {fallingWords.current.map(f => <span key={f.id} className="falling-love-word" style={{ left: f.left + '%', animationDelay: f.delay + 's', animationDuration: f.duration + 's', fontSize: f.size + 'px', '--word-drift': f.drift + 'px' } as React.CSSProperties}>{f.word}</span>)}
     </div>
     {snow.current.map(f => <i key={f.id} className="snowflake" style={{ left: f.left + '%', animationDelay: f.delay + 's', animationDuration: f.duration + 's', width: f.size, height: f.size }} />)}
-    <button className="sound-toggle" onClick={toggleMusic} aria-label="Музыка">{music ? <Volume2 /> : <VolumeX />}</button>
+    {!soundIntro && <button className="sound-toggle" onClick={toggleMusic} aria-label="Музыка">{music ? <Volume2 /> : <VolumeX />}</button>}
+    <AnimatePresence>
+      {soundIntro && <motion.div className="sound-intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.03 }} transition={{ duration: 0.65 }}>
+        <motion.div className="sound-intro-card" initial={{ opacity: 0, y: 22, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.12 }}>
+          <div className="sound-intro-heart">♡</div>
+          <p className="sound-intro-kicker">ОДНА МАЛЕНЬКАЯ ПРОСЬБА</p>
+          <h2>Отключи бесшумный режим,<br /><em>моя любовь</em></h2>
+          <p className="sound-intro-copy">Я приготовил для тебя не только красивые слова, но и маленькую мелодию. Включи звук на телефоне, чтобы ничего не пропустить.</p>
+          <button className="sound-intro-button" onClick={() => setSoundIntro(false)}>Я отключила ♡</button>
+          <p className="sound-intro-footnote">А теперь — твой маленький сюрприз ✧</p>
+        </motion.div>
+      </motion.div>}
+    </AnimatePresence>
     <div className="topline"><Sparkles size={14} /> НОВОГОДНЕЕ ЧУДО <Sparkles size={14} /></div>
     <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.92, y: 0 }} transition={{ duration: 1 }}>
       <p className="eyebrow">31 декабря · 2026</p>
