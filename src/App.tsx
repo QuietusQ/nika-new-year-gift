@@ -25,14 +25,14 @@ function makeSnow() {
 }
 
 function makeFallingWords() {
-  return Array.from({ length: 22 }, (_, i) => ({
+  return Array.from({ length: 34 }, (_, i) => ({
     id: i,
     word: loveWords[(i * 5 + 2) % loveWords.length],
     left: 3 + Math.random() * 94,
-    delay: Math.random() * 18,
-    duration: 15 + Math.random() * 13,
-    size: 11 + Math.random() * 8,
-    drift: -24 + Math.random() * 48,
+    delay: Math.random() * 14,
+    duration: 10 + Math.random() * 8,
+    size: 12 + Math.random() * 8,
+    drift: -14 + Math.random() * 28,
   }))
 }
 
