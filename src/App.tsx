@@ -4,11 +4,11 @@ import { Volume2, VolumeX, Sparkles, Heart as HeartIcon } from 'lucide-react'
 import Heart from './Heart'
 
 const wishes = [
-  'Пусть у тебя будет много поводов улыбаться, а самые заветные мечты постепенно становятся реальностью.',
-  'Желаю тебе спокойствия в непростые дни, уверенности в себе и ощущения, что всё обязательно получится.',
-  'Пусть рядом всегда будут люди, с которыми можно быть собой, смеяться и говорить о самом важном.',
-  'Пусть новый год принесёт вдохновение, приятные сюрпризы, красивые впечатления и много поводов гордиться собой.',
-  'И пусть у нас с тобой впереди будет ещё очень много тёплых, нежных и счастливых моментов. ❤️',
+  'Пусть новый год будет добрым к тебе, а поводов улыбаться станет ещё больше.',
+  'Пусть сбываются твои мечты, даже самые тихие и сокровенные.',
+  'Желаю тебе спокойствия, уверенности в себе и людей, рядом с которыми тепло.',
+  'Пусть впереди будет много вдохновения, приятных сюрпризов и красивых воспоминаний.',
+  'И пусть у нас с тобой будет ещё больше нежных, смешных и счастливых моментов. ❤️',
 ]
 
 const loveWords = [
@@ -32,61 +32,101 @@ export default function App() {
   const timer = useRef<number[]>([])
   const snow = useRef(makeSnow())
 
+  const ensureAudio = () => {
+    if (audio.current) return audio.current
+    const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return null
+    const ctx = new AudioCtx()
+    audio.current = ctx
+    const master = ctx.createGain()
+    master.gain.value = 0.22
+    master.connect(ctx.destination)
+
+    const progression = [
+      [261.63, 329.63, 392.00, 523.25],
+      [220.00, 261.63, 329.63, 440.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00],
+    ]
+    const playTone = (frequency: number, start: number, duration: number, volume: number, type: OscillatorType, attack = 0.55) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = type
+      osc.frequency.setValueAtTime(frequency, start)
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.exponentialRampToValueAtTime(volume, start + attack)
+      gain.gain.setValueAtTime(volume, start + Math.max(attack + 0.05, duration - 0.5))
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+      osc.connect(gain)
+      gain.connect(master)
+      osc.start(start)
+      osc.stop(start + duration + 0.05)
+    }
+    let bar = 0
+    const playBar = () => {
+      const start = ctx.currentTime + 0.08
+      const chord = progression[bar % progression.length]
+      chord.slice(0, 3).forEach((note, i) => playTone(note / 2, start, 4.55, 0.026, 'sine', 1.1 + i * 0.12))
+      chord.forEach((note, i) => playTone(note, start + 0.12 + i * 0.22, 3.9, 0.018, 'sine', 0.22))
+      const melody = [chord[3], chord[2], chord[1], chord[2], chord[3], chord[1]]
+      melody.forEach((note, i) => playTone(note * (i === 4 ? 2 : 1), start + 0.45 + i * 0.68, 1.35, 0.025, 'triangle', 0.035))
+      bar += 1
+    }
+    ;(ctx as AudioContext & { __playBar?: () => void }).__playBar = playBar
+    return ctx
+  }
+
+  const startMusic = async () => {
+    const ctx = ensureAudio()
+    if (!ctx) return
+    if (!timer.current.some(id => (id as number) === -1)) {
+      const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
+      playBar?.()
+      const interval = window.setInterval(() => playBar?.(), 4800)
+      timer.current.push(interval)
+    }
+    await ctx.resume()
+    setMusic(true)
+  }
+
   const toggleMusic = async () => {
     if (music) {
       await audio.current?.suspend()
       setMusic(false)
-      return
+    } else {
+      await startMusic()
+    }
+  }
+
+  const playSfx = (kind: 'burst' | 'gather' | 'flip') => {
+    const ctx = audio.current
+    if (!ctx) return
+    const now = ctx.currentTime
+    const tone = (frequency: number, delay: number, duration: number, volume: number, type: OscillatorType, endFrequency?: number) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = type
+      osc.frequency.setValueAtTime(frequency, now + delay)
+      if (endFrequency) osc.frequency.exponentialRampToValueAtTime(endFrequency, now + delay + duration)
+      gain.gain.setValueAtTime(0.0001, now + delay)
+      gain.gain.exponentialRampToValueAtTime(volume, now + delay + Math.min(0.035, duration / 3))
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now + delay)
+      osc.stop(now + delay + duration + 0.02)
     }
 
-    const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!AudioCtx) return
-
-    if (!audio.current) {
-      const ctx = new AudioCtx()
-      audio.current = ctx
-      const master = ctx.createGain()
-      master.gain.value = 0.22
-      master.connect(ctx.destination)
-
-      // Original, gentle music-box / warm piano-like ambient loop.
-      // Four soft chords with a delicate arpeggio; no external track required.
-      const progression = [
-        [261.63, 329.63, 392.00, 523.25],
-        [220.00, 261.63, 329.63, 440.00],
-        [174.61, 220.00, 261.63, 349.23],
-        [196.00, 246.94, 293.66, 392.00],
-      ]
-      const playTone = (frequency: number, start: number, duration: number, volume: number, type: OscillatorType, attack = 0.55) => {
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        osc.type = type
-        osc.frequency.setValueAtTime(frequency, start)
-        gain.gain.setValueAtTime(0.0001, start)
-        gain.gain.exponentialRampToValueAtTime(volume, start + attack)
-        gain.gain.setValueAtTime(volume, start + Math.max(attack + 0.05, duration - 0.5))
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
-        osc.connect(gain)
-        gain.connect(master)
-        osc.start(start)
-        osc.stop(start + duration + 0.05)
-      }
-      let bar = 0
-      const playBar = () => {
-        const start = ctx.currentTime + 0.08
-        const chord = progression[bar % progression.length]
-        chord.slice(0, 3).forEach((note, i) => playTone(note / 2, start, 4.55, 0.026, 'sine', 1.1 + i * 0.12))
-        chord.forEach((note, i) => playTone(note, start + 0.12 + i * 0.22, 3.9, 0.018, 'sine', 0.22))
-        const melody = [chord[3], chord[2], chord[1], chord[2], chord[3], chord[1]]
-        melody.forEach((note, i) => playTone(note * (i === 4 ? 2 : 1), start + 0.45 + i * 0.68, 1.35, 0.025, 'triangle', 0.035))
-        bar += 1
-      }
-      playBar()
-      timer.current.push(window.setInterval(playBar, 4800))
+    if (kind === 'burst') {
+      tone(180, 0, 0.42, 0.12, 'sine', 48)
+      tone(520, 0.015, 0.65, 0.045, 'triangle', 120)
+      ;[880, 1174.66, 1567.98].forEach((n, i) => tone(n, 0.12 + i * 0.075, 0.8, 0.025, 'sine'))
+    } else if (kind === 'gather') {
+      ;[659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((n, i) => tone(n, i * 0.105, 0.72, 0.022, 'sine'))
+    } else {
+      tone(587.33, 0, 0.22, 0.035, 'sine')
+      tone(880, 0.075, 0.3, 0.025, 'sine')
     }
-
-    await audio.current.resume()
-    setMusic(true)
   }
 
   useEffect(() => () => {
@@ -97,13 +137,20 @@ export default function App() {
   const openGift = () => {
     if (phase !== 'idle') return
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('heavy')
+    // Browsers allow audio after the first deliberate tap: start the music with the heart.
+    void startMusic()
+    window.setTimeout(() => playSfx('burst'), 80)
     setPhase('burst')
-    timer.current.push(window.setTimeout(() => setPhase('galaxy'), 1500))
+    timer.current.push(window.setTimeout(() => {
+      setPhase('galaxy')
+      playSfx('gather')
+    }, 1500))
     timer.current.push(window.setTimeout(() => setPhase('ready'), 9900))
   }
 
   const turnPage = () => {
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')
+    playSfx('flip')
     setPhase('letter')
   }
 
@@ -153,12 +200,10 @@ export default function App() {
           <div className="letter-icon"><HeartIcon fill="currentColor" /></div>
           <p className="letter-kicker">МОЕЙ ЛЮБИМОЙ НИКЕ</p>
           <h2>С Новым годом,<br /><em>любимая!</em></h2>
-          <p>Моя Ника, с Новым годом! Я очень хочу, чтобы этот год был к тебе добрым, светлым и щедрым на счастливые моменты. Чтобы ты чаще улыбалась, чувствовала себя любимой и никогда не сомневалась в том, сколько всего прекрасного есть впереди.</p>
-          <p>Пусть сбываются твои мечты — и большие, и те маленькие желания, которые делают обычный день чуточку лучше. Желаю тебе вдохновения, интересных открытий, приятных неожиданностей и сил на всё, что для тебя важно.</p>
-          <p>Пусть рядом всегда будут люди, с которыми тепло и спокойно. Пусть в сложные дни находится поддержка, в тревожные — уверенность, а в самые обычные вечера — что-нибудь уютное и радостное.</p>
-          <p>Желаю тебе много поводов гордиться собой, смелости пробовать новое, удачи в важных делах, лёгкости в учёбе и времени на то, что заставляет твоё сердце радоваться. Пусть этот год подарит тебе красивые воспоминания, добрые встречи и моменты, которые захочется пережить ещё раз.</p>
-          <p>И отдельно я желаю нам с тобой побольше совместных приключений, искренних разговоров, смешных историй, нежности и простых счастливых дней. Мне хочется, чтобы впереди у нас было много-много такого.</p>
-          <p>Я очень дорожу тобой. Спасибо за твою нежность, за твой характер, за наши моменты и даже за маленькие глупости, над которыми мы смеёмся. Ты делаешь мою жизнь теплее просто тем, что ты в ней есть.</p>
+          <p>Моя Ника, с Новым годом! Пусть этот год будет к тебе добрым, светлым и полным счастливых моментов. Улыбайся чаще, верь в себя и никогда не забывай, сколько прекрасного ждёт тебя впереди.</p>
+          <p>Пусть сбываются твои мечты, рядом будут близкие люди, а в каждом месяце найдётся место для вдохновения, приятных сюрпризов и новых воспоминаний.</p>
+          <p>Я желаю тебе спокойствия в трудные дни, уверенности в своих силах, лёгкости в учёбе и побольше поводов гордиться собой. И очень хочу, чтобы у нас с тобой впереди было много приключений, искренних разговоров, смеха и нежных, счастливых дней.</p>
+          <p>Я очень дорожу тобой. Спасибо за наши моменты, за твою нежность и за то тепло, которое ты приносишь в мою жизнь. Я счастлив, что ты у меня есть.</p>
           <div className="wish-list">
             <p className="wish-list-title">Пусть в новом году у тебя будет…</p>
             {wishes.map((wish, i) => <p className="wish-item" key={i}><span>✧</span>{wish}</p>)}
