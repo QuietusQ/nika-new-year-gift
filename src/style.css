@@ -130,5 +130,6 @@ h1 em{color:#ffc0da;font-weight:600;text-shadow:0 2px 16px #100715aa,0 0 20px #f
 /* Small-screen optical centering: shift the full composition slightly left */
 @media(max-width:600px){
   .page{padding-left:12px;padding-right:28px}
-  .topline,header,.gift-area,.turn-page,.bottom-hint,.wish-dots{transform:translateX(-4px)}
+  .topline,header,.turn-page,.bottom-hint,.wish-dots{transform:translateX(-4px)}
+  .gift-area{transform:translateX(-10px)}
 }
