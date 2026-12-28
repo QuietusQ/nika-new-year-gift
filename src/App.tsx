@@ -9,17 +9,24 @@ const wishes = [
   'Пусть каждый день приносит что-нибудь светлое, доброе и по-настоящему твоё.',
 ]
 
+const loveWords = [
+  'Я тебя люблю', 'I love you', 'Je t’aime', 'Te amo',
+  'Ti amo', 'Ich liebe dich', 'Eu te amo', 'Seni seviyorum',
+  '愛してる', '사랑해', '我爱你', 'أحبك',
+  'Σε αγαπώ', 'Kocham cię', 'Я тебе кохаю', 'Ik hou van jou',
+  'я цябе кахаю', 'Mahal kita', 'אני אוהב אותך', 'Volim te',
+]
+
 function makeSnow() {
   return Array.from({ length: 42 }, (_, i) => ({ id: i, left: Math.random() * 100, delay: Math.random() * 12, duration: 9 + Math.random() * 12, size: 2 + Math.random() * 4 }))
 }
 
 export default function App() {
-  const [opened, setOpened] = useState(false)
+  const [phase, setPhase] = useState<'idle' | 'burst' | 'galaxy' | 'letter'>('idle')
   const [secret, setSecret] = useState(false)
   const [music, setMusic] = useState(false)
-  const [burst, setBurst] = useState(false)
   const audio = useRef<AudioContext | null>(null)
-  const timer = useRef<number | null>(null)
+  const timer = useRef<number[]>([])
   const snow = useRef(makeSnow())
 
   const toggleMusic = async () => {
@@ -55,23 +62,26 @@ export default function App() {
           gain.gain.setValueAtTime(0, t)
           gain.gain.linearRampToValueAtTime(0.65, t + 0.08)
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.43)
-          timer.current = window.setTimeout(loop, 3840)
+          timer.current.push(window.setTimeout(loop, 3840))
         }
-        if (i === 0) timer.current = window.setTimeout(loop, 3840)
+        if (i === 0) timer.current.push(window.setTimeout(loop, 3840))
       })
     }
     await audio.current.resume()
     setMusic(true)
   }
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); void audio.current?.close() }, [])
+  useEffect(() => () => {
+    timer.current.forEach(clearTimeout)
+    void audio.current?.close()
+  }, [])
 
   const openGift = () => {
-    if (opened) return
-    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium')
-    setBurst(true)
-    setOpened(true)
-    window.setTimeout(() => setBurst(false), 1500)
+    if (phase !== 'idle') return
+    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('heavy')
+    setPhase('burst')
+    timer.current.push(window.setTimeout(() => setPhase('galaxy'), 1900))
+    timer.current.push(window.setTimeout(() => setPhase('letter'), 6900))
   }
 
   return <main className="page">
@@ -79,18 +89,45 @@ export default function App() {
     {snow.current.map(f => <i key={f.id} className="snowflake" style={{ left: f.left + '%', animationDelay: f.delay + 's', animationDuration: f.duration + 's', width: f.size, height: f.size }} />)}
     <button className="sound-toggle" onClick={toggleMusic} aria-label="Музыка">{music ? <Volume2 /> : <VolumeX />}</button>
     <div className="topline"><Sparkles size={14} /> НОВОГОДНЕЕ ЧУДО <Sparkles size={14} /></div>
-    <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}>
+    <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.35, y: 0 }} transition={{ duration: 1 }}>
       <p className="eyebrow">31 декабря · 2026</p>
       <h1>Для тебя,<br /><em>моё солнышко</em></h1>
       <p className="subtitle">У меня есть кое-что особенное для тебя…</p>
     </motion.header>
-    <section className="gift-area">
-      {!opened && <Heart onTap={openGift} />}
+    <section className={`gift-area ${phase !== 'idle' && phase !== 'letter' ? 'gift-area-show' : ''}`}>
+      {phase === 'idle' && <Heart onTap={openGift} />}
       <AnimatePresence>
-        {burst && <motion.div className="burst" initial={{ opacity: 1, scale: .3 }} animate={{ opacity: 0, scale: 1.7 }} exit={{ opacity: 0 }}>{['🦋','💗','✨','🌸','💫','💕','🦋','⭐'].map((e,i)=><span key={i} style={{ transform: `rotate(${i*45}deg) translateY(-100px)` }}>{e}</span>)}</motion.div>}
+        {(phase === 'burst' || phase === 'galaxy') && <motion.div className={`love-explosion ${phase === 'galaxy' ? 'is-galaxy' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
+          <motion.div className="shockwave shockwave-one" initial={{ scale: 0.08, opacity: 0.95 }} animate={{ scale: 4.8, opacity: 0 }} transition={{ duration: 1.8, ease: 'easeOut' }} />
+          <motion.div className="shockwave shockwave-two" initial={{ scale: 0.08, opacity: 0.8 }} animate={{ scale: 3.8, opacity: 0 }} transition={{ duration: 2.2, delay: 0.18, ease: 'easeOut' }} />
+          <div className="galaxy-glow" />
+          <div className="galaxy-ring ring-one" /><div className="galaxy-ring ring-two" /><div className="galaxy-ring ring-three" />
+          <div className="galaxy-center"><HeartIcon fill="currentColor" /></div>
+          {loveWords.map((word, i) => {
+            const angle = i * 2.399
+            const blastRadius = 150 + (i % 4) * 28
+            const spiralRadius = 24 + i * 6.1
+            const endX = Math.cos(angle) * spiralRadius
+            const endY = Math.sin(angle) * spiralRadius * 0.62
+            return <motion.span
+              key={word}
+              className="love-word"
+              initial={{ x: 0, y: 0, opacity: 0, scale: 0.35, rotate: 0 }}
+              animate={{
+                x: [0, Math.cos(angle) * blastRadius, endX],
+                y: [0, Math.sin(angle) * blastRadius, endY],
+                opacity: [0, 1, 1],
+                scale: [0.35, 1.12, 0.82],
+                rotate: [0, (i % 2 ? 1 : -1) * 24, i * 13],
+              }}
+              transition={{ duration: 6.55, times: [0, 0.27, 1], ease: ['easeOut', 'easeInOut'], delay: i * 0.018 }}
+              style={{ zIndex: 5 + (i % 3) }}
+            >{word}</motion.span>
+          })}
+        </motion.div>}
       </AnimatePresence>
       <AnimatePresence>
-        {opened && <motion.article className="letter" initial={{ opacity: 0, y: 24, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .8, ease: 'easeOut' }}>
+        {phase === 'letter' && <motion.article className="letter" initial={{ opacity: 0, y: 35, scale: .88, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1.15, ease: 'easeOut' }}>
           <div className="letter-icon"><HeartIcon fill="currentColor" /></div>
           <p className="letter-kicker">МОЕЙ ЛЮБИМОЙ НИКЕ</p>
           <h2>С Новым годом,<br /><em>любимая!</em></h2>
@@ -104,8 +141,8 @@ export default function App() {
         </motion.article>}
       </AnimatePresence>
     </section>
-    {!opened && <p className="bottom-hint">Твой маленький сюрприз ждёт ✧</p>}
-    {opened && <p className="bottom-hint">С любовью, Никита · Новый год 2027 ✧</p>}
+    {phase === 'idle' && <p className="bottom-hint">Твой маленький сюрприз ждёт ✧</p>}
+    {phase === 'letter' && <p className="bottom-hint">С любовью, Никита · Новый год 2027 ✧</p>}
     <div className="wish-dots">{wishes.map((w,i)=><span key={i} title={w} />)}</div>
   </main>
 }
