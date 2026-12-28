@@ -4,9 +4,14 @@ import { Volume2, VolumeX, Sparkles, Heart as HeartIcon } from 'lucide-react'
 import Heart from './Heart'
 
 const wishes = [
-  'Пусть в новом году у тебя будет как можно больше поводов улыбаться.',
-  'Пусть сбывается то, о чём ты мечтаешь, а рядом всегда будут тепло и забота.',
-  'Пусть каждый день приносит что-нибудь светлое, доброе и по-настоящему твоё.',
+  'Пусть у тебя будет много-много поводов улыбаться — искренне, легко и от всего сердца.',
+  'Пусть сбываются даже те мечты, о которых ты пока рассказываешь только самой себе.',
+  'Желаю тебе спокойствия в непростые дни, уверенности в своих силах и ощущения, что всё обязательно получится.',
+  'Пусть рядом будут люди, с которыми можно быть собой, смеяться до слёз и говорить о важном.',
+  'Пусть каждый месяц принесёт что-нибудь хорошее: маленькие открытия, приятные сюрпризы и моменты, которые захочется сохранить.',
+  'Желаю вдохновения, новых любимых занятий, красивых впечатлений и смелости идти к тому, чего ты действительно хочешь.',
+  'Пусть в твоей жизни будет побольше уюта, нежности, тёплых объятий близких и дней, когда на душе спокойно.',
+  'И пусть у нас с тобой впереди будет ещё очень много счастливых историй — больших и совсем маленьких. ❤️',
 ]
 
 const loveWords = [
@@ -15,14 +20,21 @@ const loveWords = [
   '愛してる', '사랑해', '我爱你', 'أحبك',
   'Σε αγαπώ', 'Kocham cię', 'Я тебе кохаю', 'Ik hou van jou',
   'я цябе кахаю', 'Mahal kita', 'אני אוהב אותך', 'Volim te',
+  'Aš tave myliu', 'Jeg elsker dig', '愛してるよ', 'Te iubesc',
 ]
+
+const galaxyDust = Array.from({ length: 76 }, (_, i) => {
+  const angle = i * 2.399
+  const radius = 15 + (i % 19) * 4.5
+  return { id: i, left: 50 + Math.cos(angle) * radius / 2.7, top: 50 + Math.sin(angle) * radius / 4.3, delay: (i % 13) * 0.17, size: i % 7 === 0 ? 2.8 : 1 + (i % 3) * 0.55 }
+})
 
 function makeSnow() {
   return Array.from({ length: 42 }, (_, i) => ({ id: i, left: Math.random() * 100, delay: Math.random() * 12, duration: 9 + Math.random() * 12, size: 2 + Math.random() * 4 }))
 }
 
 export default function App() {
-  const [phase, setPhase] = useState<'idle' | 'burst' | 'galaxy' | 'letter'>('idle')
+  const [phase, setPhase] = useState<'idle' | 'burst' | 'galaxy' | 'ready' | 'letter'>('idle')
   const [secret, setSecret] = useState(false)
   const [music, setMusic] = useState(false)
   const audio = useRef<AudioContext | null>(null)
@@ -80,8 +92,13 @@ export default function App() {
     if (phase !== 'idle') return
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('heavy')
     setPhase('burst')
-    timer.current.push(window.setTimeout(() => setPhase('galaxy'), 1900))
-    timer.current.push(window.setTimeout(() => setPhase('letter'), 6900))
+    timer.current.push(window.setTimeout(() => setPhase('galaxy'), 1500))
+    timer.current.push(window.setTimeout(() => setPhase('ready'), 9900))
+  }
+
+  const turnPage = () => {
+    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')
+    setPhase('letter')
   }
 
   return <main className="page">
@@ -92,35 +109,43 @@ export default function App() {
     <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.35, y: 0 }} transition={{ duration: 1 }}>
       <p className="eyebrow">31 декабря · 2026</p>
       <h1>Для тебя,<br /><em>моё солнышко</em></h1>
-      <p className="subtitle">У меня есть кое-что особенное для тебя…</p>
+      <p className="subtitle">{phase === 'idle' ? 'У меня есть кое-что особенное для тебя…' : 'В каждой частичке этой маленькой галактики — слова о том, как сильно я тебя люблю.'}</p>
     </motion.header>
-    <section className={`gift-area ${phase !== 'idle' && phase !== 'letter' ? 'gift-area-show' : ''}`}>
+    <section className={`gift-area ${phase !== 'idle' && phase !== 'letter' ? 'gift-area-show' : ''} ${phase === 'letter' ? 'gift-area-letter' : ''}`}>
       {phase === 'idle' && <Heart onTap={openGift} />}
       <AnimatePresence>
-        {(phase === 'burst' || phase === 'galaxy') && <motion.div className={`love-explosion ${phase === 'galaxy' ? 'is-galaxy' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
+        {(phase === 'burst' || phase === 'galaxy' || phase === 'ready') && <motion.div className={`love-explosion ${phase !== 'burst' ? 'is-galaxy' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
           <motion.div className="shockwave shockwave-one" initial={{ scale: 0.08, opacity: 0.95 }} animate={{ scale: 4.8, opacity: 0 }} transition={{ duration: 1.8, ease: 'easeOut' }} />
           <motion.div className="shockwave shockwave-two" initial={{ scale: 0.08, opacity: 0.8 }} animate={{ scale: 3.8, opacity: 0 }} transition={{ duration: 2.2, delay: 0.18, ease: 'easeOut' }} />
-          <div className="galaxy-glow" />
+          <div className="galaxy-halo" />
+          <div className="galaxy-core" />
+          {galaxyDust.map(p => <i key={p.id} className="galaxy-dust" style={{ left: p.left + '%', top: p.top + '%', width: p.size, height: p.size, animationDelay: p.delay + 's' }} />)}
           <div className="galaxy-ring ring-one" /><div className="galaxy-ring ring-two" /><div className="galaxy-ring ring-three" />
           <div className="galaxy-center"><HeartIcon fill="currentColor" /></div>
           {loveWords.map((word, i) => {
-            const angle = i * 2.399
-            const blastRadius = 150 + (i % 4) * 28
-            const spiralRadius = 24 + i * 6.1
-            const endX = Math.cos(angle) * spiralRadius
-            const endY = Math.sin(angle) * spiralRadius * 0.62
+            const arm = i % 3
+            const angle = i * 0.88 + arm * (Math.PI * 2 / 3)
+            const radius = 19 + i * 4.35
+            const endX = Math.cos(angle) * radius
+            const endY = Math.sin(angle) * radius * 0.57
+            const blastAngle = i * 2.399 + 0.3
+            const blastRadius = 150 + (i % 4) * 23
+            const midAngle = angle + Math.PI * 1.45
+            const midRadius = radius + 72
+            const curlAngle = angle + Math.PI * 0.72
+            const curlRadius = radius + 37
             return <motion.span
               key={word}
               className="love-word"
-              initial={{ x: 0, y: 0, opacity: 0, scale: 0.35, rotate: 0 }}
+              initial={{ x: 0, y: 0, opacity: 0, scale: 0.28, rotate: 0 }}
               animate={{
-                x: [0, Math.cos(angle) * blastRadius, endX],
-                y: [0, Math.sin(angle) * blastRadius, endY],
-                opacity: [0, 1, 1],
-                scale: [0.35, 1.12, 0.82],
-                rotate: [0, (i % 2 ? 1 : -1) * 24, i * 13],
+                x: [0, Math.cos(blastAngle) * blastRadius, Math.cos(midAngle) * midRadius, Math.cos(curlAngle) * curlRadius, endX],
+                y: [0, Math.sin(blastAngle) * blastRadius, Math.sin(midAngle) * midRadius * 0.57, Math.sin(curlAngle) * curlRadius * 0.57, endY],
+                opacity: [0, 1, 1, 1, 0.94],
+                scale: [0.28, 1.16, 0.98, 0.88, 0.78],
+                rotate: [0, (i % 2 ? 1 : -1) * 22, i * 16, i * 8, i * 5],
               }}
-              transition={{ duration: 6.55, times: [0, 0.27, 1], ease: ['easeOut', 'easeInOut'], delay: i * 0.018 }}
+              transition={{ duration: 9.25, times: [0, 0.18, 0.48, 0.76, 1], ease: ['easeOut', 'easeInOut', 'easeInOut', 'easeInOut'], delay: i * 0.025 }}
               style={{ zIndex: 5 + (i % 3) }}
             >{word}</motion.span>
           })}
@@ -131,9 +156,16 @@ export default function App() {
           <div className="letter-icon"><HeartIcon fill="currentColor" /></div>
           <p className="letter-kicker">МОЕЙ ЛЮБИМОЙ НИКЕ</p>
           <h2>С Новым годом,<br /><em>любимая!</em></h2>
-          <p>Моя Ника, я хочу, чтобы в новом году у тебя было как можно больше поводов улыбаться. Пусть сбывается то, о чём ты мечтаешь, рядом будут хорошие люди, а каждый день приносит что-нибудь светлое и приятное.</p>
+          <p>Моя Ника, с Новым годом! Я очень хочу, чтобы этот год был к тебе добрым, светлым и щедрым на счастливые моменты. Чтобы ты чаще улыбалась, чувствовала себя любимой и никогда не сомневалась в том, сколько всего прекрасного есть впереди.</p>
+          <p>Пусть сбываются твои мечты — и большие, и те маленькие желания, которые делают обычный день чуточку лучше. Желаю тебе вдохновения, интересных открытий, приятных неожиданностей и сил на всё, что для тебя важно.</p>
+          <p>Пусть рядом всегда будут люди, с которыми тепло и спокойно. Пусть в сложные дни находится поддержка, в тревожные — уверенность, а в самые обычные вечера — что-нибудь уютное и радостное.</p>
+          <p>Желаю тебе много поводов гордиться собой, смелости пробовать новое, удачи в важных делах, лёгкости в учёбе и времени на то, что заставляет твоё сердце радоваться. Пусть этот год подарит тебе красивые воспоминания, добрые встречи и моменты, которые захочется пережить ещё раз.</p>
+          <p>И отдельно я желаю нам с тобой побольше совместных приключений, искренних разговоров, смешных историй, нежности и простых счастливых дней. Мне хочется, чтобы впереди у нас было много-много такого.</p>
           <p>Я очень дорожу тобой. Спасибо за твою нежность, за твой характер, за наши моменты и даже за маленькие глупости, над которыми мы смеёмся. Ты делаешь мою жизнь теплее просто тем, что ты в ней есть.</p>
-          <p>Я желаю тебе счастья, спокойствия, вдохновения, исполнения желаний и бесконечно много уютных моментов. А ещё хочу, чтобы ты никогда не забывала, насколько ты для меня важна.</p>
+          <div className="wish-list">
+            <p className="wish-list-title">Пусть в новом году у тебя будет…</p>
+            {wishes.map((wish, i) => <p className="wish-item" key={i}><span>✧</span>{wish}</p>)}
+          </div>
           <p className="love-line">Я очень-очень сильно тебя люблю, Ника. ❤️</p>
           <p className="signature">Твой Никита <span>♡</span></p>
           <button className="secret-button" onClick={() => setSecret(v => !v)}>{secret ? 'Спрятать секретное послание' : 'У тебя есть ещё одно послание…'} <span>✦</span></button>
@@ -141,7 +173,11 @@ export default function App() {
         </motion.article>}
       </AnimatePresence>
     </section>
+    <AnimatePresence>
+      {phase === 'ready' && <motion.button className="turn-page" onClick={turnPage} initial={{ opacity: 0, y: 18, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 1.1 }}>Перелистнуть дальше <span>♡</span></motion.button>}
+    </AnimatePresence>
     {phase === 'idle' && <p className="bottom-hint">Твой маленький сюрприз ждёт ✧</p>}
+    {phase === 'ready' && <p className="bottom-hint">Маленькая галактика для самого дорогого человека ✧</p>}
     {phase === 'letter' && <p className="bottom-hint">С любовью, Никита · Новый год 2027 ✧</p>}
     <div className="wish-dots">{wishes.map((w,i)=><span key={i} title={w} />)}</div>
   </main>
