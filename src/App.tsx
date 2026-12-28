@@ -30,6 +30,7 @@ export default function App() {
   const [music, setMusic] = useState(false)
   const audio = useRef<AudioContext | null>(null)
   const timer = useRef<number[]>([])
+  const musicLoop = useRef<number | null>(null)
   const snow = useRef(makeSnow())
 
   const ensureAudio = () => {
@@ -79,11 +80,10 @@ export default function App() {
   const startMusic = async () => {
     const ctx = ensureAudio()
     if (!ctx) return
-    if (!timer.current.some(id => (id as number) === -1)) {
+    if (musicLoop.current === null) {
       const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
       playBar?.()
-      const interval = window.setInterval(() => playBar?.(), 4800)
-      timer.current.push(interval)
+      musicLoop.current = window.setInterval(() => playBar?.(), 4800)
     }
     await ctx.resume()
     setMusic(true)
@@ -131,6 +131,7 @@ export default function App() {
 
   useEffect(() => () => {
     timer.current.forEach(clearTimeout)
+    if (musicLoop.current !== null) window.clearInterval(musicLoop.current)
     void audio.current?.close()
   }, [])
 
