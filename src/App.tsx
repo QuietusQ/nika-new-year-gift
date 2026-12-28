@@ -53,7 +53,7 @@ export default function App() {
     const ctx = new AudioCtx()
     audio.current = ctx
     const master = ctx.createGain()
-    master.gain.value = 0.48
+    master.gain.value = 0.68
     master.connect(ctx.destination)
 
     const progression = [
@@ -80,10 +80,10 @@ export default function App() {
     const playBar = () => {
       const start = ctx.currentTime + 0.08
       const chord = progression[bar % progression.length]
-      chord.slice(0, 3).forEach((note, i) => playTone(note / 2, start, 4.55, 0.038, 'sine', 1.1 + i * 0.12))
-      chord.forEach((note, i) => playTone(note, start + 0.12 + i * 0.22, 3.9, 0.03, 'sine', 0.22))
+      chord.slice(0, 3).forEach((note, i) => playTone(note / 2, start, 4.55, 0.05, 'sine', 1.1 + i * 0.12))
+      chord.forEach((note, i) => playTone(note, start + 0.12 + i * 0.22, 3.9, 0.045, 'sine', 0.22))
       const melody = [chord[3], chord[2], chord[1], chord[2], chord[3], chord[1]]
-      melody.forEach((note, i) => playTone(note * (i === 4 ? 2 : 1), start + 0.45 + i * 0.68, 1.35, 0.038, 'triangle', 0.035))
+      melody.forEach((note, i) => playTone(note * (i === 4 ? 2 : 1), start + 0.45 + i * 0.68, 1.35, 0.055, 'triangle', 0.035))
       bar += 1
     }
     ;(ctx as AudioContext & { __playBar?: () => void }).__playBar = playBar
@@ -95,11 +95,12 @@ export default function App() {
     if (!ctx) return
     try {
       // Resume immediately inside the user's tap; mobile Safari/Chrome may keep Web Audio suspended.
+      const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
+      // Schedule the first notes on the tap itself; resume mobile Web Audio immediately.
+      if (musicLoop.current === null) playBar?.()
       await ctx.resume()
       if (ctx.state !== 'running') return
       if (musicLoop.current === null) {
-        const playBar = (ctx as AudioContext & { __playBar?: () => void }).__playBar
-        playBar?.()
         musicLoop.current = window.setInterval(() => {
           if (ctx.state === 'running') playBar?.()
         }, 4800)
