@@ -95,3 +95,16 @@ h2{font-size:clamp(38px,9vw,50px);margin-bottom:22px}
 .bottom-hint{font-size:12px;letter-spacing:.3px;font-weight:600}
 @media(min-width:600px){.gift-area-show{height:500px}.letter{padding:36px 40px}.letter>p:not(.letter-kicker):not(.signature){font-size:15px}.wish-item{font-size:14px}}
 @media(max-height:740px){.gift-area-show{height:390px;min-height:390px}.letter{max-height:60svh}}
+
+/* Three columns of multilingual love notes: quick burst, slow alignment */
+.columns-glow{position:absolute;inset:8% 3%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;pointer-events:none;opacity:0;transition:opacity 2s ease}
+.is-galaxy .columns-glow{opacity:1}
+.columns-glow i{display:block;border-radius:50%;background:radial-gradient(ellipse at center,#ff9ecb22 0%,#d99cff10 42%,transparent 72%);filter:blur(13px)}
+.columns-glow i:nth-child(2){background:radial-gradient(ellipse at center,#fff0fa24 0%,#d99cff10 42%,transparent 72%)}
+.love-word{font-family:'Nunito',sans-serif;font-size:clamp(9px,2.7vw,14px);font-weight:800;letter-spacing:-.25px;text-align:center;max-width:31vw;white-space:normal;line-height:1.2;color:#fff0f8;text-shadow:0 0 8px #ff73b7,0 0 18px #c46bff;will-change:transform,opacity}
+.love-column-0{color:#ffe0ef;text-shadow:0 0 8px #ff75b5,0 0 18px #ff75b588}
+.love-column-1{color:#f5e8ff;text-shadow:0 0 8px #c59aff,0 0 18px #a77aff88}
+.love-column-2{color:#ffe9f5;text-shadow:0 0 8px #ffacd1,0 0 18px #ff8fc088}
+.is-galaxy .love-word{opacity:1}
+@media(min-width:420px){.love-word{max-width:145px;font-size:14px}}
+@media(max-width:360px){.love-word{font-size:9px;max-width:29vw}.gift-area-show{height:390px;min-height:390px}}
