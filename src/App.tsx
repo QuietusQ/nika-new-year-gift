@@ -262,6 +262,11 @@ export default function App() {
           <p className="signature">Твой Никита <span>♡</span></p>
           <button className="secret-button" onClick={() => setSecret(v => !v)}>{secret ? 'Спрятать секретное послание' : 'У тебя есть ещё одно послание…'} <span>✦</span></button>
           <AnimatePresence>{secret && <motion.div className="secret-note" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}><p>Если бы мне предложили загадать одно желание на весь новый год, я бы загадал, чтобы у нас впереди было как можно больше счастливых моментов вместе. Не только в праздники - в самых обычных днях тоже.</p><strong>Ты моё любимое новогоднее чудо. ❤️</strong></motion.div>}</AnimatePresence>
+          <div className="handmade-note">
+            <span className="handmade-hearts">♡ ✧ ♡</span>
+            <p>Всё сделано с любовью и своими руками - от музыки до каждого пожелания.</p>
+            <span className="handmade-smiles">Для тебя, моя Ника. 💗🥹✨</span>
+          </div>
         </motion.article>}
       </AnimatePresence>
     </section>
