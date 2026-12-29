@@ -148,3 +148,10 @@ h1 em{color:#ffc0da;font-weight:600;text-shadow:0 2px 16px #100715aa,0 0 20px #f
 .sound-intro-button:active{transform:scale(.97)}
 .sound-intro-footnote{margin:17px 0 0;color:#d9bfd4;font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.3px}
 @media(max-height:650px){.sound-intro-card{padding:25px 22px 22px}.sound-intro-heart{width:48px;height:48px;font-size:38px;margin-bottom:12px}.sound-intro-copy{margin-bottom:17px}.sound-intro-card h2{font-size:30px}}
+
+
+/* A tiny handmade-love signature at the very end of the letter */
+.handmade-note{margin:25px 0 4px;padding:18px 12px 8px;border-top:1px solid #ffc1dc35;text-align:center;color:#f8dce9}
+.handmade-hearts{display:block;margin-bottom:10px;color:#ffb5d1;font-size:19px;letter-spacing:8px;text-shadow:0 0 14px #ff8fbd88}
+.handmade-note p{max-width:290px;margin:0 auto 9px;color:#ffe8f2;font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;line-height:1.55}
+.handmade-smiles{display:block;color:#eac9df;font-size:12px;letter-spacing:.35px}
