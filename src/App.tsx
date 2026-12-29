@@ -204,7 +204,7 @@ export default function App() {
           <h2>Отключи бесшумный режим,<br /><em>моя любовь</em></h2>
           <p className="sound-intro-copy">Я приготовил для тебя не только красивые слова, но и маленькую мелодию. Включи звук на телефоне, чтобы ничего не пропустить.</p>
           <button className="sound-intro-button" onClick={() => setSoundIntro(false)}>Я отключила ♡</button>
-          <p className="sound-intro-footnote">А теперь — твой маленький сюрприз ✧</p>
+          <p className="sound-intro-footnote">А теперь - твой маленький сюрприз ✧</p>
         </motion.div>
       </motion.div>}
     </AnimatePresence>
@@ -212,7 +212,7 @@ export default function App() {
     <motion.header initial={{ opacity: 0, y: -18 }} animate={{ opacity: phase === 'idle' ? 1 : 0.92, y: 0 }} transition={{ duration: 1 }}>
       <p className="eyebrow">31 декабря · 2026</p>
       <h1>Для тебя,<br /><em>моё солнышко</em></h1>
-      <p className="subtitle">{phase === 'idle' ? 'У меня есть кое-что особенное для тебя…' : 'Сотни чувств в трёх маленьких столбцах — и все они о тебе.'}</p>
+      <p className="subtitle">{phase === 'idle' ? 'У меня есть кое-что особенное для тебя…' : 'Сотни чувств в трёх маленьких столбцах - и все они о тебе.'}</p>
     </motion.header>
     <section className={`gift-area ${phase !== 'idle' && phase !== 'letter' ? 'gift-area-show' : ''} ${phase === 'letter' ? 'gift-area-letter' : ''}`}>
       {phase === 'idle' && <Heart onTap={openGift} />}
@@ -261,7 +261,7 @@ export default function App() {
           <p className="love-line">Я очень-очень сильно тебя люблю, Ника. ❤️</p>
           <p className="signature">Твой Никита <span>♡</span></p>
           <button className="secret-button" onClick={() => setSecret(v => !v)}>{secret ? 'Спрятать секретное послание' : 'У тебя есть ещё одно послание…'} <span>✦</span></button>
-          <AnimatePresence>{secret && <motion.div className="secret-note" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}><p>Если бы мне предложили загадать одно желание на весь новый год, я бы загадал, чтобы у нас впереди было как можно больше счастливых моментов вместе. Не только в праздники — в самых обычных днях тоже.</p><strong>Ты моё любимое новогоднее чудо. ❤️</strong></motion.div>}</AnimatePresence>
+          <AnimatePresence>{secret && <motion.div className="secret-note" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}><p>Если бы мне предложили загадать одно желание на весь новый год, я бы загадал, чтобы у нас впереди было как можно больше счастливых моментов вместе. Не только в праздники - в самых обычных днях тоже.</p><strong>Ты моё любимое новогоднее чудо. ❤️</strong></motion.div>}</AnimatePresence>
         </motion.article>}
       </AnimatePresence>
     </section>
